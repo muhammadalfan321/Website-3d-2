@@ -9,33 +9,84 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<!-- Import map: diperlukan agar GLTFLoader dan OrbitControls mengenali modul "three". -->
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
 <style>
-:root{--paper:#f4f3ef;--ink:#16191d;--muted:#777d83;--line:rgba(22,25,29,.12);--blue:#476e9d;--mint:#b7d4ce;--max:1180px}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:78px}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:inherit;text-decoration:none}button{font:inherit}.wrap{width:min(var(--max),calc(100% - 64px));margin:auto}
+:root{--paper:#f4f3ef;--ink:#16191d;--muted:#777d83;--line:rgba(22,25,29,.12);--blue:#476e9d;--max:1180px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit}
+.wrap{width:min(var(--max),calc(100% - 64px));margin:auto}
 .noise{position:fixed;inset:0;pointer-events:none;z-index:20;opacity:.035;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E")}
 header{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:relative;z-index:30}
-.brand{font-size:16px;font-weight:800;letter-spacing:-.06em}.brand span{color:var(--blue)}.nav{display:flex;align-items:center;gap:30px;font-size:11px;color:#62686e}.nav a{transition:color .2s}.nav a:hover{color:var(--ink)}.nav-cta{padding:10px 15px;border:1px solid var(--line);border-radius:30px;color:var(--ink)}
+.brand{font-size:16px;font-weight:800;letter-spacing:-.06em}.brand span{color:var(--blue)}
+.nav{display:flex;align-items:center;gap:30px;font-size:11px;color:#62686e}
+.nav a:hover{color:var(--ink)}.nav-cta{padding:10px 15px;border:1px solid var(--line);border-radius:30px;color:var(--ink)}
 .eyebrow,.mono{font:10px "DM Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--blue)}
-.hero{min-height:calc(100svh - 76px);display:grid;grid-template-columns:.92fr 1.08fr;align-items:center;gap:10px;padding:60px 0 68px;position:relative}
-.hero-copy{position:relative;z-index:3;padding:15px 0}.hero h1{font-size:clamp(54px,7.4vw,100px);line-height:.94;letter-spacing:-.085em;font-weight:700;margin:24px 0 26px;max-width:650px}.hero h1 span{color:#8b9ba8;font-weight:500}
-.intro{max-width:440px;font-size:15px;line-height:1.9;color:#686f75}.hero-actions{display:flex;align-items:center;gap:12px;margin-top:30px;flex-wrap:wrap}
-.pill{border:1px solid var(--line);border-radius:40px;padding:13px 18px;font-size:11px;font-weight:700;display:inline-flex;gap:10px;align-items:center;transition:transform .25s,background .25s}.pill:hover{transform:translateY(-3px)}.pill.dark{background:#1b2026;color:white;border-color:#1b2026}.pill .arrow{font-size:15px}
-.hero-foot{display:flex;gap:28px;margin-top:55px;color:#858b90;font-size:10px}.hero-foot strong{display:block;color:#30363c;font-size:11px;margin-bottom:5px;font-weight:700}
+.hero{min-height:calc(100svh - 76px);display:grid;grid-template-columns:.92fr 1.08fr;align-items:center;gap:10px;padding:60px 0 68px}
+.hero-copy{position:relative;z-index:3;padding:15px 0}
+.hero h1{font-size:clamp(54px,7.4vw,100px);line-height:.94;letter-spacing:-.085em;font-weight:700;margin:24px 0 26px;max-width:650px}
+.hero h1 span{color:#8b9ba8;font-weight:500}
+.intro{max-width:440px;font-size:15px;line-height:1.9;color:#686f75}
+.hero-actions{display:flex;align-items:center;gap:12px;margin-top:30px;flex-wrap:wrap}
+.pill{border:1px solid var(--line);border-radius:40px;padding:13px 18px;font-size:11px;font-weight:700;display:inline-flex;gap:10px;align-items:center;transition:transform .25s,background .25s}
+.pill:hover{transform:translateY(-3px)}.pill.dark{background:#1b2026;color:white;border-color:#1b2026}
+.hero-foot{display:flex;gap:28px;margin-top:55px;color:#858b90;font-size:10px}
+.hero-foot strong{display:block;color:#30363c;font-size:11px;margin-bottom:5px}
 .stage{height:min(690px,76vw);min-height:470px;position:relative;isolation:isolate;border-radius:38px;overflow:hidden;background:radial-gradient(ellipse at 52% 44%,#fff 0%,#e8e9e5 42%,#e2e2dd 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.75),0 28px 80px rgba(34,43,48,.07)}
 .stage:before{content:"";position:absolute;width:65%;aspect-ratio:1;border-radius:50%;left:17%;top:12%;background:rgba(255,255,255,.48);filter:blur(38px);z-index:-1}
-.stage-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(80,91,100,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(80,91,100,.045) 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,transparent,black 18%,black 80%,transparent);opacity:.65}
-#character{position:absolute;inset:0;touch-action:pan-y}.stage-label{position:absolute;top:24px;left:25px;z-index:2}.stage-label b{display:block;font-size:12px;margin-top:7px}.stage-index{position:absolute;top:24px;right:25px;color:#8d9499;font:10px "DM Mono",monospace;z-index:2}.stage-bottom{position:absolute;bottom:20px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;z-index:2;color:#7d858a;font:9px "DM Mono",monospace;letter-spacing:.06em}.stage-controls{display:flex;gap:7px}.stage-controls button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(40,50,60,.16);background:rgba(255,255,255,.62);color:#343b40;cursor:pointer;backdrop-filter:blur(12px)}
-.scroll-cue{display:flex;gap:10px;align-items:center;margin-top:20px;color:#8a9095;font:9px "DM Mono",monospace;letter-spacing:.12em}.scroll-cue:before{content:"";width:32px;height:1px;background:#9ba5aa}
-section{padding:120px 0;border-top:1px solid var(--line);position:relative}.section-top{display:flex;justify-content:space-between;align-items:flex-end;gap:25px;margin-bottom:45px}.section-top h2{font-size:clamp(38px,5.2vw,66px);letter-spacing:-.075em;line-height:1;margin:14px 0 0}.section-note{max-width:360px;color:#777e84;font-size:13px;line-height:1.85}
-.about{display:grid;grid-template-columns:1fr 1fr;gap:18px}.glass{border:1px solid rgba(255,255,255,.82);background:rgba(255,255,255,.48);border-radius:24px;padding:34px;box-shadow:0 16px 50px rgba(36,44,49,.035);backdrop-filter:blur(18px)}.glass p{color:#697178;font-size:14px;line-height:2;margin:14px 0 0}.stat{font-size:56px;letter-spacing:-.08em;font-weight:700;color:#6d879c}.stat-caption{font-size:12px;font-weight:700;margin-top:5px}
-.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.skill{padding:24px 20px;border:1px solid var(--line);border-radius:20px;min-height:160px;background:rgba(255,255,255,.28);transition:transform .3s,background .3s}.skill:hover{transform:translateY(-5px);background:rgba(255,255,255,.8)}.skill-icon{width:36px;height:36px;border-radius:12px;background:#e3e9e8;color:#476e72;display:grid;place-items:center;font-size:17px}.skill b{display:block;font-size:13px;margin:17px 0 7px}.skill small{color:#858b90;font-size:10px;line-height:1.6}
-.projects{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.project{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:rgba(255,255,255,.4);transition:transform .35s,box-shadow .35s}.project:hover{transform:translateY(-6px);box-shadow:0 20px 45px rgba(30,40,45,.08)}.project-art{height:190px;display:grid;place-items:center;position:relative;overflow:hidden;background:linear-gradient(145deg,#dfe7e4,#c9d6d2)}.project:nth-child(2) .project-art{background:linear-gradient(145deg,#e5e5ec,#cfd3e0)}.project:nth-child(3) .project-art{background:linear-gradient(145deg,#e8e3d9,#d4d0c5)}.orb{width:100px;height:100px;border-radius:34px;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(118,151,159,.45));box-shadow:20px 24px 45px rgba(38,54,61,.14),inset -8px -10px 22px rgba(54,73,79,.12),inset 8px 8px 20px white;transform:rotate(-18deg);display:grid;place-items:center;font-size:32px;color:#506b76}.project:nth-child(2) .orb{border-radius:50%;transform:rotate(12deg);background:linear-gradient(145deg,#fff,#aebbd0)}.project:nth-child(3) .orb{border-radius:24px;transform:rotate(35deg);background:linear-gradient(145deg,#fff,#c6bda9)}
-.project-content{padding:23px}.project-content small{font:9px "DM Mono",monospace;color:var(--blue);letter-spacing:.12em}.project-content h3{font-size:15px;margin:10px 0 8px}.project-content p{font-size:11px;line-height:1.8;color:#81878c;margin:0}
-.contact{border-radius:28px;padding:48px;background:#202830;color:white;display:flex;align-items:center;justify-content:space-between;gap:25px;position:relative;overflow:hidden}.contact:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:10%;top:-230px;background:rgba(165,198,194,.23);filter:blur(20px)}.contact h2{font-size:clamp(36px,5vw,60px);letter-spacing:-.075em;line-height:1.02;margin:15px 0}.contact p{font-size:12px;color:#b4bec3}.contact .eyebrow{color:#b3d3d0}.contact .pill{background:white;color:#202830;border-color:white;position:relative;z-index:1;white-space:nowrap}
+.stage-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(80,91,100,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(80,91,100,.045) 1px,transparent 1px);background-size:48px 48px;opacity:.65}
+#character{position:absolute;inset:0;touch-action:pan-y}
+.stage-label{position:absolute;top:24px;left:25px;z-index:2}.stage-label b{display:block;font-size:12px;margin-top:7px}
+.stage-index{position:absolute;top:24px;right:25px;color:#8d9499;font:10px "DM Mono",monospace;z-index:2}
+.stage-bottom{position:absolute;bottom:20px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;z-index:2;color:#7d858a;font:9px "DM Mono",monospace;letter-spacing:.06em}
+.stage-controls{display:flex;gap:7px}.stage-controls button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(40,50,60,.16);background:rgba(255,255,255,.72);color:#343b40;cursor:pointer}
+.loading{position:absolute;inset:0;display:grid;place-items:center;color:#858d91;font-size:11px;z-index:3;text-align:center;padding:25px}
+.loading.hide{display:none}.loading.error{color:#9b4545}
+.scroll-cue{display:flex;gap:10px;align-items:center;margin-top:20px;color:#8a9095;font:9px "DM Mono",monospace;letter-spacing:.12em}
+.scroll-cue:before{content:"";width:32px;height:1px;background:#9ba5aa}
+section{padding:120px 0;border-top:1px solid var(--line);position:relative}
+.section-top{display:flex;justify-content:space-between;align-items:flex-end;gap:25px;margin-bottom:45px}
+.section-top h2{font-size:clamp(38px,5.2vw,66px);letter-spacing:-.075em;line-height:1;margin:14px 0 0}
+.section-note{max-width:360px;color:#777e84;font-size:13px;line-height:1.85}
+.about{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.glass{border:1px solid rgba(255,255,255,.82);background:rgba(255,255,255,.48);border-radius:24px;padding:34px;box-shadow:0 16px 50px rgba(36,44,49,.035);backdrop-filter:blur(18px)}
+.glass p{color:#697178;font-size:14px;line-height:2;margin:14px 0 0}
+.stat{font-size:56px;letter-spacing:-.08em;font-weight:700;color:#6d879c}.stat-caption{font-size:12px;font-weight:700;margin-top:5px}
+.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.skill{padding:24px 20px;border:1px solid var(--line);border-radius:20px;min-height:160px;background:rgba(255,255,255,.28);transition:transform .3s,background .3s}
+.skill:hover{transform:translateY(-5px);background:rgba(255,255,255,.8)}
+.skill-icon{width:36px;height:36px;border-radius:12px;background:#e3e9e8;color:#476e72;display:grid;place-items:center;font-size:17px}
+.skill b{display:block;font-size:13px;margin:17px 0 7px}.skill small{color:#858b90;font-size:10px;line-height:1.6}
+.projects{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.project{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:rgba(255,255,255,.4);transition:transform .35s,box-shadow .35s}
+.project:hover{transform:translateY(-6px);box-shadow:0 20px 45px rgba(30,40,45,.08)}
+.project-art{height:190px;display:grid;place-items:center;background:linear-gradient(145deg,#dfe7e4,#c9d6d2)}
+.project:nth-child(2) .project-art{background:linear-gradient(145deg,#e5e5ec,#cfd3e0)}
+.project:nth-child(3) .project-art{background:linear-gradient(145deg,#e8e3d9,#d4d0c5)}
+.orb{width:100px;height:100px;border-radius:34px;background:linear-gradient(145deg,rgba(255,255,255,.9),rgba(118,151,159,.45));box-shadow:20px 24px 45px rgba(38,54,61,.14),inset -8px -10px 22px rgba(54,73,79,.12),inset 8px 8px 20px white;transform:rotate(-18deg);display:grid;place-items:center;font-size:32px;color:#506b76}
+.project:nth-child(2) .orb{border-radius:50%;transform:rotate(12deg);background:linear-gradient(145deg,#fff,#aebbd0)}
+.project:nth-child(3) .orb{border-radius:24px;transform:rotate(35deg);background:linear-gradient(145deg,#fff,#c6bda9)}
+.project-content{padding:23px}.project-content small{font:9px "DM Mono",monospace;color:var(--blue);letter-spacing:.12em}
+.project-content h3{font-size:15px;margin:10px 0 8px}.project-content p{font-size:11px;line-height:1.8;color:#81878c;margin:0}
+.contact{border-radius:28px;padding:48px;background:#202830;color:white;display:flex;align-items:center;justify-content:space-between;gap:25px;position:relative;overflow:hidden}
+.contact:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;right:10%;top:-230px;background:rgba(165,198,194,.23);filter:blur(20px)}
+.contact h2{font-size:clamp(36px,5vw,60px);letter-spacing:-.075em;line-height:1.02;margin:15px 0}
+.contact p{font-size:12px;color:#b4bec3}.contact .eyebrow{color:#b3d3d0}
+.contact .pill{background:white;color:#202830;border-color:white;position:relative;z-index:1;white-space:nowrap}
 footer{padding:30px 0 40px;display:flex;justify-content:space-between;color:#92989c;font:9px "DM Mono",monospace;letter-spacing:.08em}
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}.reveal.visible{opacity:1;transform:translateY(0)}
-.loading{position:absolute;inset:0;display:grid;place-items:center;color:#858d91;font-size:11px;z-index:3}.loading.hide{display:none}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
 @media(max-width:900px){.hero{grid-template-columns:1fr;gap:36px;padding-top:55px}.hero-copy{max-width:720px}.stage{height:590px}.skills{grid-template-columns:repeat(2,1fr)}.section-top{display:block}.section-note{margin-top:18px}.nav{gap:17px}}
 @media(max-width:600px){.wrap{width:calc(100% - 34px)}header{height:64px}.nav{gap:13px;font-size:9px}.nav a:nth-child(2){display:none}.nav-cta{padding:8px 11px}.hero{min-height:auto;padding:55px 0 65px;gap:28px}.hero h1{font-size:clamp(53px,14vw,78px);margin:20px 0}.intro{font-size:13px}.hero-foot{gap:18px;margin-top:35px}.stage{height:490px;min-height:0;border-radius:25px}.stage-label{top:18px;left:18px}.stage-index{top:18px;right:18px}.stage-bottom{left:17px;right:17px;bottom:14px}.section-top h2{font-size:43px}section{padding:78px 0}.about{grid-template-columns:1fr}.glass{padding:26px}.skills{gap:9px}.skill{padding:18px 14px;min-height:145px}.projects{grid-template-columns:1fr}.project-art{height:165px}.contact{display:block;padding:30px 25px}.contact .pill{margin-top:18px}footer{display:block;line-height:2.2}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
@@ -43,135 +94,232 @@ footer{padding:30px 0 40px;display:flex;justify-content:space-between;color:#929
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 </head>
+
 <body>
 <div class="noise"></div>
 <div class="wrap">
 <header>
-<a class="brand" href="#top">ALFAN<span>.</span></a>
-<nav class="nav"><a href="#about">About</a><a href="#skills">Capabilities</a><a href="#projects">Selected work</a><a class="nav-cta" href="#contact">Let's talk ↗</a></nav>
+  <a class="brand" href="#top">ALFAN<span>.</span></a>
+  <nav class="nav">
+    <a href="#about">About</a><a href="#skills">Capabilities</a><a href="#projects">Selected work</a><a class="nav-cta" href="#contact">Let's talk ↗</a>
+  </nav>
 </header>
+
 <main id="top">
 <div class="hero">
-<div class="hero-copy">
-<div class="eyebrow">PERSONAL PORTFOLIO · 2026</div>
-<h1>Ideas made<br><span>to feel real.</span></h1>
-<p class="intro">Halo, saya Alfan. Saya tertarik pada teknologi, pengembangan web, dan visual digital. Saya membangun pengalaman yang menggabungkan fungsi, detail, dan kreativitas.</p>
-<div class="hero-actions"><a class="pill dark" href="#projects">Jelajahi karya <span class="arrow">↗</span></a><a class="pill" href="#about">Kenali saya <span class="arrow">↓</span></a></div>
-<div class="hero-foot"><div><strong>Web & Tech</strong>Area eksplorasi</div><div><strong>Visual craft</strong>Desain digital</div><div><strong>Curiosity</strong>Terus berkembang</div></div>
-<div class="scroll-cue">SCROLL TO EXPLORE</div>
-</div>
-<div class="stage" id="stage">
-<div class="stage-grid"></div>
-<div class="stage-label"><span class="mono">SPATIAL OBJECT / 001</span><b>Alfan — 3D character</b></div><div class="stage-index">DRAG · ROTATE · EXPLORE</div>
-<div id="character"></div><div class="loading" id="loading">Preparing 3D character…</div>
-<div class="stage-bottom"><span>INTERACTIVE MODEL</span><div class="stage-controls"><button id="reset" aria-label="Reset view" title="Reset view">↺</button><button id="auto" aria-label="Toggle auto rotation" title="Toggle auto rotation">Ⅱ</button></div></div>
-</div>
+  <div class="hero-copy">
+    <div class="eyebrow">PERSONAL PORTFOLIO · 2026</div>
+    <h1>Ideas made<br><span>to feel real.</span></h1>
+    <p class="intro">Halo, saya Alfan. Saya tertarik pada teknologi, pengembangan web, dan visual digital. Saya membangun pengalaman yang menggabungkan fungsi, detail, dan kreativitas.</p>
+    <div class="hero-actions"><a class="pill dark" href="#projects">Jelajahi karya ↗</a><a class="pill" href="#about">Kenali saya ↓</a></div>
+    <div class="hero-foot"><div><strong>Web & Tech</strong>Area eksplorasi</div><div><strong>Visual craft</strong>Desain digital</div><div><strong>Curiosity</strong>Terus berkembang</div></div>
+    <div class="scroll-cue">SCROLL TO EXPLORE</div>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="stage-grid"></div>
+    <div class="stage-label"><span class="mono">SPATIAL OBJECT / 001</span><b>Alfan — 3D character</b></div>
+    <div class="stage-index">DRAG · ROTATE · EXPLORE</div>
+    <div id="character"></div>
+    <div class="loading" id="loading">Memuat karakter 3D…</div>
+    <div class="stage-bottom"><span id="model-status">INTERACTIVE MODEL</span><div class="stage-controls"><button id="reset" aria-label="Reset view" title="Reset view">↺</button><button id="auto" aria-label="Toggle auto rotation" title="Toggle auto rotation">Ⅱ</button></div></div>
+  </div>
 </div>
 
 <section id="about">
-<div class="section-top reveal"><div><div class="eyebrow">01 / THE PERSON</div><h2>Curious by nature.</h2></div><p class="section-note">Saya percaya proses terbaik lahir dari rasa ingin tahu, ketekunan, dan keberanian untuk terus mencoba hal baru.</p></div>
-<div class="about">
-<div class="glass reveal"><div class="eyebrow">A LITTLE ABOUT ME</div><p>Saya memiliki latar belakang Teknik Komputer dan Jaringan serta ketertarikan pada pengelolaan website, dukungan teknis komputer, administrasi data, dan pembuatan konten visual. Saya menikmati proses belajar dan mengubah tantangan menjadi solusi yang berguna.</p></div>
-<div class="glass reveal"><div class="stat">01<span style="font-size:25px">+</span></div><div class="stat-caption">Mindset: keep learning</div><p>Setiap proyek adalah ruang untuk bereksperimen, mengasah kemampuan, dan menciptakan hasil yang lebih baik dari sebelumnya.</p></div>
-</div>
+  <div class="section-top reveal"><div><div class="eyebrow">01 / THE PERSON</div><h2>Curious by nature.</h2></div><p class="section-note">Saya percaya proses terbaik lahir dari rasa ingin tahu, ketekunan, dan keberanian untuk terus mencoba hal baru.</p></div>
+  <div class="about">
+    <div class="glass reveal"><div class="eyebrow">A LITTLE ABOUT ME</div><p>Saya memiliki latar belakang Teknik Komputer dan Jaringan serta ketertarikan pada pengelolaan website, dukungan teknis komputer, administrasi data, dan pembuatan konten visual. Saya menikmati proses belajar dan mengubah tantangan menjadi solusi yang berguna.</p></div>
+    <div class="glass reveal"><div class="stat">01<span style="font-size:25px">+</span></div><div class="stat-caption">Mindset: keep learning</div><p>Setiap proyek adalah ruang untuk bereksperimen, mengasah kemampuan, dan menciptakan hasil yang lebih baik dari sebelumnya.</p></div>
+  </div>
 </section>
 
 <section id="skills">
-<div class="section-top reveal"><div><div class="eyebrow">02 / WHAT I DO</div><h2>Tools & capabilities.</h2></div><p class="section-note">Bidang yang saya pelajari dan gunakan untuk mendukung pekerjaan serta proyek kreatif.</p></div>
-<div class="skills">
-<div class="skill reveal"><div class="skill-icon">⌘</div><b>Computer support</b><small>Perawatan, perakitan, dan troubleshooting komputer.</small></div>
-<div class="skill reveal"><div class="skill-icon">▤</div><b>Office & data</b><small>Pengolahan dokumen dan data dengan Word serta Excel.</small></div>
-<div class="skill reveal"><div class="skill-icon">⌘</div><b>Web management</b><small>Pengelolaan konten dan administrasi website.</small></div>
-<div class="skill reveal"><div class="skill-icon">✳</div><b>Visual content</b><small>Desain Canva, editing, dan materi konten digital.</small></div>
-</div>
+  <div class="section-top reveal"><div><div class="eyebrow">02 / WHAT I DO</div><h2>Tools & capabilities.</h2></div><p class="section-note">Bidang yang saya pelajari dan gunakan untuk mendukung pekerjaan serta proyek kreatif.</p></div>
+  <div class="skills">
+    <div class="skill reveal"><div class="skill-icon">⌘</div><b>Computer support</b><small>Perawatan, perakitan, dan troubleshooting komputer.</small></div>
+    <div class="skill reveal"><div class="skill-icon">▤</div><b>Office & data</b><small>Pengolahan dokumen dan data dengan Word serta Excel.</small></div>
+    <div class="skill reveal"><div class="skill-icon">⌘</div><b>Web management</b><small>Pengelolaan konten dan administrasi website.</small></div>
+    <div class="skill reveal"><div class="skill-icon">✳</div><b>Visual content</b><small>Desain Canva, editing, dan materi konten digital.</small></div>
+  </div>
 </section>
 
 <section id="projects">
-<div class="section-top reveal"><div><div class="eyebrow">03 / SELECTED EXPLORATIONS</div><h2>Made with intent.</h2></div><p class="section-note">Ruang untuk menampilkan proyek pilihan. Kartu berikut merupakan contoh yang bisa diganti dengan karya asli.</p></div>
-<div class="projects">
-<article class="project reveal"><div class="project-art"><div class="orb">⌘</div></div><div class="project-content"><small>01 — WEB</small><h3>Website management</h3><p>Pengelolaan konten, pembaruan informasi, dan administrasi website.</p></div></article>
-<article class="project reveal"><div class="project-art"><div class="orb">✳</div></div><div class="project-content"><small>02 — VISUAL</small><h3>Digital visual content</h3><p>Eksplorasi desain grafis dan materi visual untuk media digital.</p></div></article>
-<article class="project reveal"><div class="project-art"><div class="orb">◈</div></div><div class="project-content"><small>03 — 3D</small><h3>Spatial character</h3><p>Karakter 3D stylized yang hadir sebagai objek interaktif di web.</p></div></article>
-</div>
+  <div class="section-top reveal"><div><div class="eyebrow">03 / SELECTED EXPLORATIONS</div><h2>Made with intent.</h2></div><p class="section-note">Ruang untuk menampilkan proyek pilihan. Kartu berikut merupakan contoh yang bisa diganti dengan karya asli.</p></div>
+  <div class="projects">
+    <article class="project reveal"><div class="project-art"><div class="orb">⌘</div></div><div class="project-content"><small>01 — WEB</small><h3>Website management</h3><p>Pengelolaan konten, pembaruan informasi, dan administrasi website.</p></div></article>
+    <article class="project reveal"><div class="project-art"><div class="orb">✳</div></div><div class="project-content"><small>02 — VISUAL</small><h3>Digital visual content</h3><p>Eksplorasi desain grafis dan materi visual untuk media digital.</p></div></article>
+    <article class="project reveal"><div class="project-art"><div class="orb">◈</div></div><div class="project-content"><small>03 — 3D</small><h3>Spatial character</h3><p>Karakter 3D stylized yang hadir sebagai objek interaktif di web.</p></div></article>
+  </div>
 </section>
 
 <section id="contact">
-<div class="contact reveal"><div><div class="eyebrow">04 / NEXT CHAPTER</div><h2>Let's make<br>something meaningful.</h2><p>Terbuka untuk kolaborasi, kesempatan belajar, dan proyek kreatif.</p></div><a class="pill" href="mailto:hello@example.com">Hubungi saya ↗</a></div>
+  <div class="contact reveal"><div><div class="eyebrow">04 / NEXT CHAPTER</div><h2>Let's make<br>something meaningful.</h2><p>Terbuka untuk kolaborasi, kesempatan belajar, dan proyek kreatif.</p></div><a class="pill" href="mailto:hello@example.com">Hubungi saya ↗</a></div>
 </section>
 </main>
 <footer><span>© 2026 ALFAN · SPATIAL PORTFOLIO</span><span>BUILT WITH CURIOSITY & CODE</span></footer>
 </div>
 
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
-import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-const host=document.querySelector('#character'), stage=document.querySelector('#stage'), loading=document.querySelector('#loading');
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(32,host.clientWidth/host.clientHeight,.1,100);
-const isMobile=matchMedia('(max-width:600px)').matches;
-camera.position.set(0,1.5,isMobile?6.7:6.0);
-const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.5:2));
-renderer.setSize(host.clientWidth,host.clientHeight);
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
-host.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x9aa7ae,2.0));
-const key=new THREE.DirectionalLight(0xffffff,2.8);key.position.set(3,5,5);scene.add(key);
-const fill=new THREE.DirectionalLight(0xd9e8f0,1.35);fill.position.set(-4,2,3);scene.add(fill);
-const rim=new THREE.DirectionalLight(0xa9c8c7,1.8);rim.position.set(-2,3,-4);scene.add(rim);
-const floor=new THREE.Mesh(new THREE.CircleGeometry(1.15,64),new THREE.MeshBasicMaterial({color:0x8d999b,transparent:true,opacity:.09}));
-floor.rotation.x=-Math.PI/2;floor.scale.set(1.5,1,1);floor.position.y=-.04;scene.add(floor);
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;controls.dampingFactor=.055;controls.enablePan=false;
-controls.target.set(0,1.35,0);controls.minDistance=3.8;controls.maxDistance=8;
-controls.maxPolarAngle=Math.PI*.83;controls.minPolarAngle=Math.PI*.22;
-let model=null,autoRotate=true,scrollProgress=0,mouseX=0,mouseY=0,targetX=0,targetY=0;
-const loader=new GLTFLoader();
-loader.load('./karakter_3d_stylized.glb',gltf=>{
- model=gltf.scene;
- const bounds=new THREE.Box3().setFromObject(model),center=bounds.getCenter(new THREE.Vector3());
- model.position.sub(center);model.position.y+=1.48;
- model.scale.setScalar(1.0);scene.add(model);
- loading.classList.add('hide');
-},undefined,error=>{loading.textContent='Model tidak dapat dimuat. Jalankan website melalui local server.';console.error(error);});
+const host = document.querySelector('#character');
+const stage = document.querySelector('#stage');
+const loading = document.querySelector('#loading');
+const status = document.querySelector('#model-status');
 
-function pointerMove(e){const r=stage.getBoundingClientRect();targetX=((e.clientX-r.left)/r.width-.5)*.28;targetY=((e.clientY-r.top)/r.height-.5)*.16;}
-stage.addEventListener('pointermove',pointerMove,{passive:true});
-stage.addEventListener('pointerleave',()=>{targetX=0;targetY=0;},{passive:true});
-document.querySelector('#reset').addEventListener('click',()=>{camera.position.set(0,1.5,isMobile?6.7:6);controls.target.set(0,1.35,0);controls.update();if(model)model.rotation.y=0;});
-document.querySelector('#auto').addEventListener('click',e=>{autoRotate=!autoRotate;e.currentTarget.textContent=autoRotate?'Ⅱ':'▶';});
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const clock=new THREE.Clock();
-function render(){
- requestAnimationFrame(render);
- const dt=Math.min(clock.getDelta(),.04);
- if(model){
-  mouseX+=(targetX-mouseX)*.035;mouseY+=(targetY-mouseY)*.035;
-  const scrollTurn=scrollProgress*.65;
-  if(autoRotate&&!reduce)model.rotation.y+=dt*.12;
-  model.rotation.y+=(mouseX+scrollTurn-model.rotation.y)*.018;
-  model.rotation.x+=(mouseY-model.rotation.x)*.018;
-  model.position.y=1.48+Math.sin(performance.now()*.0007)*.018;
- }
- controls.update();renderer.render(scene,camera);
+function showError(message, error) {
+  loading.textContent = message;
+  loading.classList.add('error');
+  status.textContent = 'MODEL LOAD ERROR';
+  console.error('3D model error:', error || message);
 }
-render();
-function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.5:2));}
-new ResizeObserver(resize).observe(host);
 
-if(window.gsap&&window.ScrollTrigger){
- gsap.registerPlugin(ScrollTrigger);
- gsap.to({}, {scrollTrigger:{trigger:document.body,start:'top top',end:'bottom bottom',scrub:1,onUpdate:s=>{scrollProgress=s.progress;}}});
- gsap.to(camera.position,{z:isMobile?7.15:6.45,y:1.58,ease:'none',scrollTrigger:{trigger:'#about',start:'top bottom',end:'top center',scrub:1}});
- gsap.to('.stage',{yPercent:7,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
- gsap.utils.toArray('.reveal').forEach(el=>ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:()=>el.classList.add('visible')}));
- gsap.to('.hero-copy',{y:32,opacity:.78,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
-}else{
- const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target);}}),{threshold:.12});
- document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+try {
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+  const isMobile = matchMedia('(max-width:600px)').matches;
+  camera.position.set(0, 1.5, isMobile ? 6.7 : 6.0);
+
+  const renderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:'low-power' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  renderer.setSize(host.clientWidth, host.clientHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  host.appendChild(renderer.domElement);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa7ae, 2.0));
+  const key = new THREE.DirectionalLight(0xffffff, 2.8);
+  key.position.set(3,5,5); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xd9e8f0, 1.35);
+  fill.position.set(-4,2,3); scene.add(fill);
+  const rim = new THREE.DirectionalLight(0xa9c8c7, 1.8);
+  rim.position.set(-2,3,-4); scene.add(rim);
+
+  const floor = new THREE.Mesh(
+    new THREE.CircleGeometry(1.15,64),
+    new THREE.MeshBasicMaterial({color:0x8d999b,transparent:true,opacity:.09})
+  );
+  floor.rotation.x = -Math.PI/2;
+  floor.scale.set(1.5,1,1);
+  floor.position.y = -.04;
+  scene.add(floor);
+
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = .055;
+  controls.enablePan = false;
+  controls.target.set(0,1.35,0);
+  controls.minDistance = 3.8;
+  controls.maxDistance = 8;
+  controls.maxPolarAngle = Math.PI*.83;
+  controls.minPolarAngle = Math.PI*.22;
+
+  let model = null;
+  let autoRotate = true;
+  let scrollProgress = 0;
+  let mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
+
+  const loader = new GLTFLoader();
+  // Path relatif ini benar jika file GLB berada satu folder dengan index.html.
+  loader.load(
+    './karakter_3d_stylized.glb',
+    (gltf) => {
+      model = gltf.scene;
+      const bounds = new THREE.Box3().setFromObject(model);
+      const center = bounds.getCenter(new THREE.Vector3());
+      const size = bounds.getSize(new THREE.Vector3());
+      model.position.sub(center);
+      model.position.y += 1.48;
+      // Sesuaikan ukuran model otomatis agar muat di area tampilan.
+      const largestSide = Math.max(size.x, size.y, size.z);
+      if (largestSide > 0) model.scale.setScalar(2.5 / largestSide);
+      scene.add(model);
+      loading.classList.add('hide');
+      status.textContent = 'MODEL LOADED · DRAG TO ROTATE';
+    },
+    (event) => {
+      if (event.total) {
+        const percent = Math.round((event.loaded / event.total) * 100);
+        loading.textContent = `Memuat karakter 3D… ${percent}%`;
+      }
+    },
+    (error) => showError('Model gagal dimuat. Periksa nama dan lokasi file GLB.', error)
+  );
+
+  function pointerMove(event) {
+    const rect = stage.getBoundingClientRect();
+    targetX = ((event.clientX - rect.left) / rect.width - .5) * .28;
+    targetY = ((event.clientY - rect.top) / rect.height - .5) * .16;
+  }
+  stage.addEventListener('pointermove', pointerMove, {passive:true});
+  stage.addEventListener('pointerleave', () => {targetX=0;targetY=0;}, {passive:true});
+
+  document.querySelector('#reset').addEventListener('click', () => {
+    camera.position.set(0,1.5,isMobile?6.7:6);
+    controls.target.set(0,1.35,0);
+    controls.update();
+    if (model) { model.rotation.set(0,0,0); }
+  });
+  document.querySelector('#auto').addEventListener('click', (event) => {
+    autoRotate = !autoRotate;
+    event.currentTarget.textContent = autoRotate ? 'Ⅱ' : '▶';
+  });
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clock = new THREE.Clock();
+
+  function render() {
+    requestAnimationFrame(render);
+    const dt = Math.min(clock.getDelta(), .04);
+    if (model) {
+      mouseX += (targetX-mouseX)*.035;
+      mouseY += (targetY-mouseY)*.035;
+      const scrollTurn = scrollProgress*.65;
+      if (autoRotate && !reduceMotion) model.rotation.y += dt*.12;
+      model.rotation.y += (mouseX+scrollTurn-model.rotation.y)*.018;
+      model.rotation.x += (mouseY-model.rotation.x)*.018;
+      model.position.y = 1.48 + Math.sin(performance.now()*.0007)*.018;
+    }
+    controls.update();
+    renderer.render(scene,camera);
+  }
+  render();
+
+  function resize() {
+    const width = host.clientWidth, height = host.clientHeight;
+    if (!width || !height) return;
+    camera.aspect = width/height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(width,height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,isMobile?1.5:2));
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(resize).observe(host);
+  else window.addEventListener('resize', resize);
+
+  if (window.gsap && window.ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.to({}, {scrollTrigger:{trigger:document.body,start:'top top',end:'bottom bottom',scrub:1,onUpdate:s=>{scrollProgress=s.progress;}}});
+    gsap.to(camera.position,{z:isMobile?7.15:6.45,y:1.58,ease:'none',scrollTrigger:{trigger:'#about',start:'top bottom',end:'top center',scrub:1}});
+    gsap.to('.stage',{yPercent:7,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
+    gsap.utils.toArray('.reveal').forEach(el=>ScrollTrigger.create({trigger:el,start:'top 88%',once:true,onEnter:()=>el.classList.add('visible')}));
+    gsap.to('.hero-copy',{y:32,opacity:.78,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:1}});
+  } else {
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, {threshold:.12});
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  }
+} catch (error) {
+  showError('Browser tidak dapat menjalankan tampilan 3D. Coba Chrome terbaru.', error);
 }
 </script>
 </body>
